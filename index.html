@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osztály Sorsoló</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --hover-color: #45a049;
+            --bg-color: #f4f7f6;
+            --container-bg: #ffffff;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+            font-family: inherit;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: 1fr;
+            margin-bottom: 20px;
+        }
+        .group-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .group-controls input {
+            width: 80px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .group-controls button {
+            flex: 1;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: var(--hover-color);
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border-radius: 5px;
+            min-height: 50px;
+        }
+        .winner {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            color: #e53935;
+        }
+        .group-box {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .group-box h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+        ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 Osztály Sorsoló</h1>
+    
+    <div>
+        <label for="studentNames">Diákok nevei (minden név új sorba):</label>
+        <textarea id="studentNames" placeholder="Például:&#10;Kiss Péter&#10;Nagy Anna&#10;Szabó Gábor"></textarea>
+    </div>
+
+    <div class="controls">
+        <button onclick="pickOne()">☝️ Egy diák kisorsolása</button>
+        <button onclick="randomOrder()">📋 Véletlenszerű sorrend</button>
+        
+        <div class="group-controls">
+            <input type="number" id="groupCount" min="2" value="2" title="Csoportok száma">
+            <button onclick="createGroups()">👥 Csoportokba osztás</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <i>Ide kerül az eredmény...</i>
+    </div>
+</div>
+
+<script>
+    // Segédfüggvény: Nevek beolvasása és üres sorok kiszűrése
+    function getStudents() {
+        const text = document.getElementById('studentNames').value;
+        const students = text.split('\n')
+                             .map(name => name.trim())
+                             .filter(name => name.length > 0);
+        
+        if (students.length === 0) {
+            alert('Kérlek, írj be legalább egy nevet a listába!');
+            return null;
+        }
+        return students;
+    }
+
+    // Segédfüggvény: Tömb véletlenszerű keverése (Fisher-Yates algoritmus)
+    function shuffleArray(array) {
+        let shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    // 1. Funkció: Egy diák kisorsolása
+    function pickOne() {
+        const students = getStudents();
+        if (!students) return;
+
+        const randomIndex = Math.floor(Math.random() * students.length);
+        const winner = students[randomIndex];
+
+        document.getElementById('result').innerHTML = `
+            <div class="winner">🎉 A kiválasztott diák:<br><br>${winner}</div>
+        `;
+    }
+
+    // 2. Funkció: Random sorrend
+    function randomOrder() {
+        const students = getStudents();
+        if (!students) return;
+
+        const shuffled = shuffleArray(students);
+        
+        let html = '<h3>Véletlenszerű sorrend:</h3><ol>';
+        shuffled.forEach(student => {
+            html += `<li>${student}</li>`;
+        });
+        html += '</ol>';
+
+        document.getElementById('result').innerHTML = html;
+    }
+
+    // 3. Funkció: Csoportokba osztás
+    function createGroups() {
+        const students = getStudents();
+        if (!students) return;
+
+        const numGroups = parseInt(document.getElementById('groupCount').value, 10);
+        
+        if (isNaN(numGroups) || numGroups < 1) {
+            alert('Kérlek, érvényes csoportszámot adj meg!');
+            return;
+        }
+
+        if (numGroups > students.length) {
+            alert('Több csoportot kértél, mint ahány diák van!');
+            return;
+        }
+
+        const shuffled = shuffleArray(students);
+        
+        // Csoportok inicializálása
+        const groups = Array.from({ length: numGroups }, () => []);
+
+        // Diákok szétosztása a csoportokba
+        shuffled.forEach((student, index) => {
+            groups[index % numGroups].push(student);
+        });
+
+        // Eredmény megjelenítése
+        let html = '';
+        groups.forEach((group, index) => {
+            html += `<div class="group-box">
+                        <h3>${index + 1}. Csoport (${group.length} fő)</h3>
+                        <ul>`;
+            group.forEach(student => {
+                html += `<li>${student}</li>`;
+            });
+            html += `   </ul>
+                     </div>`;
+        });
+
+        document.getElementById('result').innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
